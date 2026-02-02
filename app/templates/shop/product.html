@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+
+{% block title %}{{ product.name }} - AI E-Commerce{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    <!-- Breadcrumb -->
+    <nav class="text-sm mb-6">
+        <ol class="flex items-center space-x-2">
+            <li><a href="/" class="text-blue-600 hover:underline">Home</a></li>
+            <li class="text-gray-400">/</li>
+            <li><a href="/products" class="text-blue-600 hover:underline">Products</a></li>
+            <li class="text-gray-400">/</li>
+            <li class="text-gray-600">{{ product.name }}</li>
+        </ol>
+    </nav>
+
+    <!-- Product Detail -->
+    <div class="bg-white rounded-lg shadow-md overflow-hidden">
+        <div class="md:flex">
+            <!-- Product Image -->
+            <div class="md:w-1/2 h-96 bg-gradient-to-br from-gray-100 to-gray-200 flex items-center justify-center">
+                <span class="text-9xl">📦</span>
+            </div>
+
+            <!-- Product Info -->
+            <div class="md:w-1/2 p-8">
+                <span class="text-sm text-blue-600 font-medium">{{ product.category }}</span>
+                <h1 class="text-3xl font-bold text-gray-800 mt-2 mb-4">{{ product.name }}</h1>
+
+                <div class="flex items-center mb-4">
+                    <div class="flex text-yellow-400">
+                        {% for i in range(5) %}
+                            {% if i < product.rating|int %}
+                                <span>★</span>
+                            {% else %}
+                                <span class="text-gray-300">★</span>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                    <span class="text-sm text-gray-600 ml-2">{{ product.rating }} ({{ product.reviews }} reviews)</span>
+                </div>
+
+                <p class="text-gray-600 mb-6">{{ product.description }}</p>
+
+                <div class="mb-6">
+                    <span class="text-4xl font-bold text-blue-600">${{ "%.2f"|format(product.price) }}</span>
+                </div>
+
+                {% if product.stock > 0 %}
+                    <p class="text-sm mb-4">
+                        {% if product.stock < 10 %}
+                            <span class="text-orange-600 font-medium">Only {{ product.stock }} left in stock - order soon!</span>
+                        {% else %}
+                            <span class="text-green-600 font-medium">In Stock ({{ product.stock }} available)</span>
+                        {% endif %}
+                    </p>
+
+                    <form action="{{ url_for('cart.add_to_cart', product_id=product.id) }}" method="POST" class="flex items-center space-x-4">
+                        <div class="flex items-center border rounded">
+                            <button type="button" onclick="decrementQty()" class="px-3 py-2 text-gray-600 hover:bg-gray-100">-</button>
+                            <input type="number" name="quantity" id="quantity" value="1" min="1" max="{{ product.stock }}" class="w-16 text-center border-x py-2">
+                            <button type="button" onclick="incrementQty()" class="px-3 py-2 text-gray-600 hover:bg-gray-100">+</button>
+                        </div>
+                        <button type="submit" class="flex-1 bg-blue-600 text-white px-8 py-3 rounded-lg font-semibold hover:bg-blue-700 transition">
+                            Add to Cart
+                        </button>
+                    </form>
+                {% else %}
+                    <p class="text-red-600 font-medium mb-4">Out of Stock</p>
+                    <button disabled class="w-full bg-gray-400 text-white px-8 py-3 rounded-lg font-semibold cursor-not-allowed">
+                        Out of Stock
+                    </button>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Similar Products -->
+    {% if similar %}
+    <div class="mt-12">
+        <h2 class="text-2xl font-bold text-gray-800 mb-6">Similar Products</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            {% for item in similar %}
+            <div class="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition">
+                <a href="{{ url_for('shop.product_detail', product_id=item.id) }}">
+                    <div class="h-48 bg-gradient-to-br from-gray-100 to-gray-200 flex items-center justify-center">
+                        <span class="text-6xl">📦</span>
+                    </div>
+                </a>
+                <div class="p-4">
+                    <span class="text-xs text-blue-600 font-medium">{{ item.category }}</span>
+                    <h3 class="font-semibold text-gray-800 mt-1 mb-2">
+                        <a href="{{ url_for('shop.product_detail', product_id=item.id) }}" class="hover:text-blue-600">
+                            {{ item.name }}
+                        </a>
+                    </h3>
+                    <div class="flex items-center mb-3">
+                        <span class="text-yellow-400">★</span>
+                        <span class="text-sm text-gray-600 ml-1">{{ item.rating }}</span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <span class="text-xl font-bold text-blue-600">${{ "%.2f"|format(item.price) }}</span>
+                        <form action="{{ url_for('cart.add_to_cart', product_id=item.id) }}" method="POST">
+                            <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 transition text-sm">
+                                Add
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+function incrementQty() {
+    const input = document.getElementById('quantity');
+    const max = parseInt(input.max);
+    const current = parseInt(input.value);
+    if (current < max) {
+        input.value = current + 1;
+    }
+}
+
+function decrementQty() {
+    const input = document.getElementById('quantity');
+    const current = parseInt(input.value);
+    if (current > 1) {
+        input.value = current - 1;
+    }
+}
+</script>
+{% endblock %}
