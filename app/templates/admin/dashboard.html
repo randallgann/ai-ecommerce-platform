@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - AI E-Commerce{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    <h1 class="text-3xl font-bold text-gray-800 mb-8">Admin Dashboard</h1>
+
+    <!-- Stats Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+        <div class="bg-white rounded-lg shadow-md p-6">
+            <p class="text-gray-500 text-sm mb-1">Total Products</p>
+            <p class="text-3xl font-bold text-gray-800">{{ stats.total_products }}</p>
+        </div>
+        <div class="bg-white rounded-lg shadow-md p-6">
+            <p class="text-gray-500 text-sm mb-1">Weekly Sales</p>
+            <p class="text-3xl font-bold text-green-600">${{ "%.2f"|format(stats.weekly_sales) }}</p>
+        </div>
+        <div class="bg-white rounded-lg shadow-md p-6">
+            <p class="text-gray-500 text-sm mb-1">Weekly Orders</p>
+            <p class="text-3xl font-bold text-blue-600">{{ stats.weekly_orders }}</p>
+        </div>
+        <div class="bg-white rounded-lg shadow-md p-6">
+            <p class="text-gray-500 text-sm mb-1">Avg Order Value</p>
+            <p class="text-3xl font-bold text-purple-600">${{ "%.2f"|format(stats.avg_order_value) }}</p>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <!-- Low Stock Alerts -->
+        <div class="bg-white rounded-lg shadow-md p-6">
+            <h2 class="text-lg font-semibold text-gray-800 mb-4">
+                🚨 Low Stock Alerts ({{ alerts|length }})
+            </h2>
+            {% if alerts %}
+            <div class="space-y-3">
+                {% for alert in alerts %}
+                <div class="flex items-center justify-between p-3 rounded-lg
+                    {% if alert.severity == 'critical' %}bg-red-50 border border-red-200{% else %}bg-yellow-50 border border-yellow-200{% endif %}">
+                    <div>
+                        <p class="font-medium text-gray-800">{{ alert.product.name }}</p>
+                        <p class="text-sm text-gray-500">{{ alert.product.category }}</p>
+                    </div>
+                    <div class="text-right">
+                        <p class="font-bold {% if alert.severity == 'critical' %}text-red-600{% else %}text-yellow-600{% endif %}">
+                            {{ alert.product.stock }} left
+                        </p>
+                        <p class="text-xs text-gray-500">
+                            {% if alert.severity == 'critical' %}Critical{% else %}Warning{% endif %}
+                        </p>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="text-gray-500">All products are well stocked!</p>
+            {% endif %}
+        </div>
+
+        <!-- Sales Trend -->
+        <div class="bg-white rounded-lg shadow-md p-6">
+            <h2 class="text-lg font-semibold text-gray-800 mb-4">📈 Weekly Sales Trend</h2>
+            <canvas id="salesChart" height="200"></canvas>
+        </div>
+    </div>
+
+    <!-- Quick Links -->
+    <div class="mt-8 grid grid-cols-1 md:grid-cols-3 gap-4">
+        <a href="{{ url_for('admin.products') }}" class="bg-white rounded-lg shadow-md p-6 hover:shadow-lg transition">
+            <h3 class="font-semibold text-gray-800 mb-2">📦 Manage Products</h3>
+            <p class="text-sm text-gray-500">View and edit product inventory</p>
+        </a>
+        <a href="{{ url_for('admin.analytics') }}" class="bg-white rounded-lg shadow-md p-6 hover:shadow-lg transition">
+            <h3 class="font-semibold text-gray-800 mb-2">📊 Analytics</h3>
+            <p class="text-sm text-gray-500">View detailed sales analytics</p>
+        </a>
+        <a href="{{ url_for('shop.index') }}" class="bg-white rounded-lg shadow-md p-6 hover:shadow-lg transition">
+            <h3 class="font-semibold text-gray-800 mb-2">🛍️ View Store</h3>
+            <p class="text-sm text-gray-500">See your store as customers do</p>
+        </a>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    const ctx = document.getElementById('salesChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: {{ trends.labels | tojson }},
+            datasets: [{
+                label: 'Sales ($)',
+                data: {{ trends.sales | tojson }},
+                borderColor: '#3B82F6',
+                backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                fill: true,
+                tension: 0.4
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: { display: false }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        callback: function(value) {
+                            return '$' + value.toLocaleString();
+                        }
+                    }
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}

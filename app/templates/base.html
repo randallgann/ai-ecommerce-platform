@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}AI E-Commerce{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛒</text></svg>">
+    {% block head %}{% endblock %}
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="container mx-auto px-4">
+            <div class="flex items-center justify-between h-16">
+                <a href="{{ url_for('shop.index') }}" class="flex items-center space-x-2">
+                    <span class="text-2xl">🛍️</span>
+                    <span class="font-bold text-xl text-gray-800">AI Store</span>
+                </a>
+
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="{{ url_for('shop.index') }}" class="text-gray-600 hover:text-blue-600">Home</a>
+                    <a href="{{ url_for('shop.products') }}" class="text-gray-600 hover:text-blue-600">Products</a>
+                    <a href="{{ url_for('admin.dashboard') }}" class="text-gray-600 hover:text-blue-600">Admin</a>
+                </div>
+
+                <a href="{{ url_for('cart.view_cart') }}" class="relative p-2 text-gray-600 hover:text-blue-600">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
+                    </svg>
+                    {% set cart = session.get('cart', {}) %}
+                    {% if cart %}
+                    <span class="absolute -top-1 -right-1 bg-blue-600 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">
+                        {{ cart.values()|sum }}
+                    </span>
+                    {% endif %}
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-gray-300 mt-16 py-8">
+        <div class="container mx-auto px-4 text-center">
+            <p>AI-Enhanced E-Commerce Platform &copy; 2024</p>
+            <p class="text-sm mt-2">
+                <a href="https://gannsystems.pro" class="text-blue-400 hover:underline">gannsystems.pro</a>
+            </p>
+        </div>
+    </footer>
+
+    {% block scripts %}{% endblock %}
+</body>
+</html>

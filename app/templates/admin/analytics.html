@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block title %}Analytics - AI E-Commerce{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    <div class="flex items-center justify-between mb-8">
+        <h1 class="text-3xl font-bold text-gray-800">Analytics</h1>
+        <a href="{{ url_for('admin.dashboard') }}" class="text-blue-600 hover:underline">← Back to Dashboard</a>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+        <div class="bg-white rounded-lg shadow-md p-6">
+            <p class="text-gray-500 text-sm mb-1">30-Day Sales</p>
+            <p class="text-3xl font-bold text-green-600">${{ "%.2f"|format(trends.total_sales) }}</p>
+        </div>
+        <div class="bg-white rounded-lg shadow-md p-6">
+            <p class="text-gray-500 text-sm mb-1">Total Orders</p>
+            <p class="text-3xl font-bold text-blue-600">{{ trends.total_orders }}</p>
+        </div>
+        <div class="bg-white rounded-lg shadow-md p-6">
+            <p class="text-gray-500 text-sm mb-1">Avg Order Value</p>
+            <p class="text-3xl font-bold text-purple-600">${{ "%.2f"|format(trends.avg_order_value) }}</p>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <!-- Sales Chart -->
+        <div class="bg-white rounded-lg shadow-md p-6">
+            <h2 class="text-lg font-semibold text-gray-800 mb-4">Sales Trend (30 Days)</h2>
+            <canvas id="salesChart" height="250"></canvas>
+        </div>
+
+        <!-- Category Performance -->
+        <div class="bg-white rounded-lg shadow-md p-6">
+            <h2 class="text-lg font-semibold text-gray-800 mb-4">Category Performance</h2>
+            <div class="space-y-4">
+                {% for cat in categories.categories %}
+                <div>
+                    <div class="flex justify-between mb-1">
+                        <span class="text-gray-700">{{ cat.category }}</span>
+                        <span class="font-medium text-gray-800">${{ "%.0f"|format(cat.revenue) }}</span>
+                    </div>
+                    <div class="h-2 bg-gray-200 rounded-full overflow-hidden">
+                        <div class="h-full bg-blue-500" style="width: {{ (cat.revenue / 25000 * 100)|int }}%"></div>
+                    </div>
+                    <p class="text-xs text-gray-500 mt-1">{{ cat.product_count }} products • ★ {{ cat.avg_rating }}</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    const ctx = document.getElementById('salesChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: {{ trends.labels | tojson }},
+            datasets: [{
+                label: 'Daily Sales ($)',
+                data: {{ trends.sales | tojson }},
+                backgroundColor: 'rgba(59, 130, 246, 0.8)',
+                borderRadius: 4
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: { display: false }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        callback: function(value) {
+                            return '$' + value.toLocaleString();
+                        }
+                    }
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}
